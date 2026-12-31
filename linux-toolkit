@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -d "$SCRIPT_DIR/lib" ]]; then ROOT="$SCRIPT_DIR"; else ROOT="${HOME}/.local/lib/linux-toolkit"; fi
 # shellcheck source=lib/utils.sh
 source "$ROOT/lib/utils.sh"
 source "$ROOT/lib/system.sh"
