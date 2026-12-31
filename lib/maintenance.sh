@@ -3,7 +3,7 @@ package_status() {
   section "PACKAGE MANAGER"
   if have apt-get; then
     printf 'Detected: APT (Debian, Ubuntu or Zorin OS)\n'
-    if have dpkg; then printf 'Installed packages: '; dpkg-query -W -f='\${binary:Package}\n' 2>/dev/null | wc -l; fi
+    if have dpkg; then printf 'Installed packages: '; dpkg-query -W -f='${binary:Package}\n' 2>/dev/null | wc -l; fi
     printf 'Run "sudo apt update" when you are ready to refresh package lists.\n'
   elif have dnf; then printf 'Detected: DNF (Fedora family)\n'
   elif have pacman; then printf 'Detected: Pacman (Arch family)\n'
