@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/utils.sh
+source "$ROOT/lib/utils.sh"
+source "$ROOT/lib/system.sh"
+source "$ROOT/lib/network.sh"
+source "$ROOT/lib/maintenance.sh"
+
+usage() {
+  cat <<'EOF'
+Linux Toolkit - practical Linux diagnostics
+
+Usage:
+  linux-toolkit                 Open interactive menu
+  linux-toolkit system          Show system summary
+  linux-toolkit resources       Show CPU, memory and disk usage
+  linux-toolkit processes       List top processes by memory
+  linux-toolkit network         Show network interfaces and connectivity
+  linux-toolkit dns DOMAIN      Resolve a domain
+  linux-toolkit ping HOST       Test connectivity to a host
+  linux-toolkit packages        Detect package manager and update status
+  linux-toolkit clean           Preview and optionally clean the APT cache
+  linux-toolkit help            Show this help
+
+All diagnostics are read-only. Maintenance actions require confirmation.
+EOF
+}
+menu() {
+  while true; do
+    printf '\n\033[1;36mLinux Toolkit\033[0m\n'
+    printf '%s\n' '1) System summary' '2) Resource usage' '3) Top processes' '4) Network diagnostics' '5) DNS lookup' '6) Ping test' '7) Package status' '8) Clean APT cache' '0) Exit'
+    read -r -p "Choose an option: " choice
+    case "$choice" in
+      1) system_summary ;;
+      2) resource_report ;;
+      3) process_report ;;
+      4) network_report ;;
+      5) read -r -p "Domain: " domain; dns_lookup "$domain" ;;
+      6) read -r -p "Host: " host; ping_test "$host" ;;
+      7) package_status ;;
+      8) clean_apt_cache ;;
+      0) break ;;
+      *) warn "Choose a valid menu option." ;;
+    esac
+    printf '\n'; read -r -p "Press Enter to continue..." _
+  done
+}
+case "${1:-}" in
+  "") menu ;;
+  system) system_summary ;;
+  resources) resource_report ;;
+  processes) process_report ;;
+  network) network_report ;;
+  dns) [[ -n "${2:-}" ]] || die "Usage: linux-toolkit dns DOMAIN"; dns_lookup "$2" ;;
+  ping) [[ -n "${2:-}" ]] || die "Usage: linux-toolkit ping HOST"; ping_test "$2" ;;
+  packages) package_status ;;
+  clean) clean_apt_cache ;;
+  help|-h|--help) usage ;;
+  *) usage; exit 2 ;;
+esac
